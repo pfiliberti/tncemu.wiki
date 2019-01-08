@@ -40,12 +40,12 @@ Halt Mode Control Register 0XF1 - Code writes an 0xB1 to disable watchdog timer 
 *  0x13 = Chan 3
 
 4.  SIO Serial Device I/O Map 
-*  0x18 = Chan A Data
+*  0x18 = Chan A Data (Connected to Modem) ax25 packet data.
 *  0x19 = Chan A Command
-*  0x1A = Chan B Data
+*  0x1A = Chan B Data (Connected to Serial Port) User I/O.
 *  0x1B = Chan B Command
 
-5.  PIO I/O Map
+5.  PIO I/O Map (This I/O is currently not emulated used for LED's etc).
 *  0x1C = Port A Data
 *  0x1D = Port A Command
 *  0x1E = Port B Data
