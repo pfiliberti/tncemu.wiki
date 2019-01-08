@@ -138,7 +138,14 @@ The program also inserts key strokes into the keyboard buffer to issue the tnc's
 
 ***
 # Emulating Console Serial I/O
-
+The TNC Software uses SIO Channel B to talk to the serial port which on a real TNC is physically connected to a computer's serial port. We emulated this by taking any characters written out the port and presenting them on STDIO so that they would appear on the console screen. When a user of the emulator types on they keyboard we take this data and enter it into a keyboard buffer. As long as there are characters in the buffer we trigger a serial port interrupt so that the tnc software knows there is data ready to be read from the serial port. Then that I/O action occurs we take the next char from our keyboard buffer and return it as the data read during the I/O read so that the tnc software thinks it received it from the serial port. In this way the tnc software has no idea that the I/O was redirected to console / keyboard i/o.
 
 ***
 # Emulating ax25 data serial I/O
+The TNC software builds ax25 packets that normally are sent out through SIO Channel A which is physically connected to a modem chip inside the tnc which produces the proper mark/space tones that get sent out over the airwaves to transmit the ax25 packet radio data. Since the emulator does not currently have a modem, but instead we are connected to a remote end of an axip connection we emulate the writes to the port by capturing this data into a buffer. Once the first byte of a data packet is sent we start a counter txundr_count which gets reset whenever the next byte of data is written to the SIO channel. This is to emulate a pseudo txunderrun. Normally in real hardware once a byte of data is written to the serial channel it begins clocking out at the programmed baud rate. The SIO device expects another byte of data to be sent to the channel before the clocking of the previous byte is complete because the bitstream for ax25 packets is synchronous there can be no delays between bits being clocked out. The code emulates all the flags and interrupts of the SIO device which informs the tnc software when it can write another byte and generates the interrupt level to cause the code to do so. Once we get txunderrun we know the packet is complete. In the real TNC the transmitter would stop transmitting, in the emulated world we take all the data that was captured and send it to the remote end of our axip socket. 
+
+In the same sense, data that is received from the axip socket is evaluated for integrity with a crc test and then presented to the tnc software as characters received on the SIO channel B. In this way we feed the ax25 packet data
+one byte at at time into the tnc software just as if it was being received by the serial SIO ic. The sofware has
+no idea that this I/O is being redirected up and down the axip udp network socket.
+
+In the future we plan on allowing this channel to support redirection to a kiss pseudo tty so that it can be sent to a software modem in case one wants to use this emulator with a radio link as the original hardware did.
