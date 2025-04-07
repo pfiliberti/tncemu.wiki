@@ -11,8 +11,8 @@ In order to emulate this hardware properly a lot of information was required and
 ***
 
 After analysis of the Schematics and Toshiba IC Internals the memory map of the system was determined:
-* Ram Memory Address Range 0000h - 7fffh (Ram Size 32k)
-* Rom Memory Address Range 7fffh - ffffh (Rom Size 32k)
+* Rom Memory Address Range 0000h - 7fffh (Rom Size 32k)
+* Ram Memory Address Range 7fffh - ffffh (Ram Size 32k)
 
 ***
 
